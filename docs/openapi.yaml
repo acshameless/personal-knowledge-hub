@@ -1,0 +1,221 @@
+openapi: 3.1.0
+info:
+  title: Personal Knowledge Hub (PKH) API
+  version: 1.0.0
+  description: >
+    Unified personal digital knowledge infrastructure API.
+    Supports idempotent multi-platform capture, policy-aware AI enrichment,
+    full-text & semantic search, annotations, tags, connectors, and full export.
+servers:
+  - url: https://api.shameless.top
+    description: Production Cloudflare Workers Gateway
+  - url: http://localhost:8787
+    description: Local Wrangler Dev Server
+security:
+  - BearerAuth: []
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    CaptureRequest:
+      type: object
+      properties:
+        connectorId:
+          type: string
+          description: Optional explicit connector ID; auto-detected if omitted
+        captureMethod:
+          type: string
+          enum: [extension, share_target, api, archive_import, sync, migration]
+          default: api
+        idempotencyKey:
+          type: string
+        url:
+          type: string
+          format: uri
+        title:
+          type: string
+        text:
+          type: string
+        html:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    CaptureJob:
+      type: object
+      required: [id, connectorId, status, capturedAt]
+      properties:
+        id: { type: string, format: uuid }
+        contentId: { type: string, format: uuid }
+        connectorId: { type: string }
+        status:
+          type: string
+          enum: [received, detecting, extracting, normalizing, deduplicating, persisting, completed, partial, failed]
+        deduplicated: { type: boolean }
+        capturedAt: { type: string, format: date-time }
+    ContentItem:
+      type: object
+      required: [id, contentType, contentHash, policyId, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        contentType: { type: string }
+        title: { type: string, nullable: true }
+        normalizedText: { type: string, nullable: true }
+        canonicalUrl: { type: string, nullable: true }
+        contentHash: { type: string }
+        policyId: { type: string }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /v1/captures:
+    post:
+      summary: Submit content to unified Capture Gateway (idempotent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaptureRequest'
+      responses:
+        '201':
+          description: Capture completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaptureJob'
+  /v1/captures/{id}:
+    get:
+      summary: Get capture job status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Capture job details
+  /v1/contents:
+    get:
+      summary: List library contents with filters
+      parameters:
+        - name: platform
+          in: query
+          schema: { type: string }
+        - name: contentType
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Paginated content list
+  /v1/contents/{id}:
+    get:
+      summary: Get full content detail with sources, artifacts, annotations, enrichments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Content detail
+    patch:
+      summary: Update mutable metadata or user tags (never mutates original artifact)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Updated content
+    delete:
+      summary: Soft delete content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Deleted
+  /v1/search:
+    get:
+      summary: Full-text search across all platforms
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: platform
+          in: query
+          schema: { type: string }
+        - name: tag
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Search results with citations
+  /v1/search/semantic:
+    post:
+      summary: Policy-aware semantic search (excludes contents where rag/embedding is prohibited)
+      responses:
+        '200':
+          description: Semantic search results
+  /v1/annotations:
+    post:
+      summary: Create personal note or highlight
+      responses:
+        '201':
+          description: Annotation created
+    get:
+      summary: List annotations
+      responses:
+        '200':
+          description: Annotation list
+  /v1/tags:
+    get:
+      summary: List user tags
+      responses:
+        '200':
+          description: Tag list
+    post:
+      summary: Create user tag
+      responses:
+        '201':
+          description: Tag created
+  /v1/connectors:
+    get:
+      summary: List registered platform connectors and their data policies
+      responses:
+        '200':
+          description: Connector manifests
+  /v1/export:
+    post:
+      summary: Export full knowledge snapshot (JSON)
+      responses:
+        '200':
+          description: Full knowledge export payload
+  /v1/knowledge/relations:
+    get:
+      summary: Query knowledge graph relations
+      responses:
+        '200':
+          description: Content relations

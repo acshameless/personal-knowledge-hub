@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "pkh-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "r2_buckets": [
+    {
+      "binding": "PKH_ARTIFACTS",
+      "bucket_name": "pkh-artifacts"
+    }
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_CONFIG_ID"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "PKH_EVENTS_QUEUE",
+        "queue": "pkh-outbox-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "pkh-outbox-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PKH_OWNER_ID": "00000000-0000-4000-8000-000000000001"
+  }
+}

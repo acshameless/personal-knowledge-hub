@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "migrations/*"
+allowBuilds:
+  esbuild: set this to true or false

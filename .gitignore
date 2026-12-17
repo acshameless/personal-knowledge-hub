@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.turbo/
+.wrangler/
+.output/
+coverage/
+*.log
+.DS_Store
+.env
+.env.local
+.dev.vars

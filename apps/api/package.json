@@ -1,0 +1,24 @@
+{
+  "name": "@pkh/api",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pkh/connector-sdk": "workspace:*",
+    "@pkh/connectors": "workspace:*",
+    "@pkh/domain": "workspace:*",
+    "@pkh/policy-engine": "workspace:*",
+    "hono": "^4.7.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "typescript": "^5.7.3"
+  }
+}

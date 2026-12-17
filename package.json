@@ -1,0 +1,24 @@
+{
+  "name": "personal-knowledge-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal Knowledge Hub (PKH) — Personal Digital Knowledge Infrastructure (Hybrid / Local-first / Cloud-enabled)",
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "api:dev": "pnpm --filter @pkh/api dev",
+    "mcp:start": "node apps/mcp-server/dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}
